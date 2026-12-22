@@ -1,0 +1,12 @@
+# Workspace dependencies and caches
+**/node_modules/
+**/build/
+**/.expo/
+**/.gradle/
+**/.vercel/
+**/.idea/
+**/.vscode/
+**/.dart_tool/
+**/app-release.apk
+.DS_Store
+.env.local

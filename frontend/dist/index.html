@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SurplusShare - Redistribute Food & Save Lives</title>
+  
+  <!-- Premium Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Favicons -->
+  <link rel="icon" type="image/png" href="/glowing_3d_leaf.png">
+  <link rel="shortcut icon" href="/favicon.ico">
+
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #1D9E75;
+      --primary-glow: rgba(29, 158, 117, 0.4);
+      --orange: #FC8019;
+      --orange-glow: rgba(252, 128, 25, 0.4);
+      --bg: #060907;
+      --card-bg: rgba(19, 26, 23, 0.65);
+      --border: rgba(29, 42, 36, 0.8);
+      --text: #E3E9E6;
+      --text-muted: #8A9B93;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    /* WebGL Canvas Background */
+    #webgl-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Outer Wrapper */
+    .wrapper {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1140px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: center;
+      gap: 50px;
+    }
+
+    @media (max-width: 960px) {
+      .container {
+        grid-template-columns: 1fr;
+        gap: 60px;
+        text-align: center;
+      }
+    }
+
+    /* Left Column (Hero Content) */
+    .hero-content {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      z-index: 20;
+    }
+
+    @media (max-width: 960px) {
+      .hero-content {
+        align-items: center;
+      }
+    }
+
+    /* Brand Header Badge */
+    .brand-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(29, 158, 117, 0.1);
+      border: 1px solid rgba(29, 158, 117, 0.25);
+      border-radius: 20px;
+      padding: 6px 16px;
+      margin-bottom: 24px;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand-icon {
+      font-size: 20px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .brand-name {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--primary);
+      letter-spacing: 0.5px;
+    }
+
+    /* Main Typography */
+    .headline {
+      font-family: 'Outfit', sans-serif;
+      font-size: 48px;
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -1.5px;
+      color: #FFFFFF;
+      margin-bottom: 20px;
+    }
+
+    .headline span {
+      color: var(--primary);
+      text-shadow: 0 0 20px var(--primary-glow);
+    }
+
+    .subheading {
+      font-size: 16px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 35px;
+      max-width: 520px;
+    }
+
+    /* Pulsing Neon Download CTA */
+    .download-btn {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: linear-gradient(135deg, var(--orange), #FF9800);
+      border: 1px solid #FFB74D;
+      border-radius: 30px;
+      padding: 16px 32px;
+      color: #FFFFFF;
+      text-decoration: none;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      box-shadow: 0 10px 30px var(--orange-glow), 0 0 0 0px rgba(252, 128, 25, 0.2);
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      cursor: pointer;
+      margin-bottom: 40px;
+      position: relative;
+      animation: pulse-glow 2s infinite;
+    }
+
+    .download-btn:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 15px 35px var(--orange-glow), 0 0 20px rgba(252, 128, 25, 0.4);
+    }
+
+    .download-btn:active {
+      transform: translateY(-1px) scale(0.99);
+    }
+
+    .download-btn-icon {
+      font-size: 28px;
+    }
+
+    .download-btn-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .download-title {
+      font-size: 16px;
+      letter-spacing: -0.2px;
+    }
+
+    .download-subtitle {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.85);
+      margin-top: 1px;
+    }
+
+    /* Bullet checklist cards */
+    .features-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #A0B0A7;
+    }
+
+    .feature-check {
+      color: var(--primary);
+      font-weight: 900;
+      text-shadow: 0 0 10px var(--primary-glow);
+    }
+
+    /* High-fidelity Glass stats */
+    .stats-row {
+      display: flex;
+      gap: 16px;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .stat-card {
+      flex: 1;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 20px;
+      backdrop-filter: blur(15px);
+      text-align: center;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+      transition: border 0.3s ease;
+    }
+
+    .stat-card:hover {
+      border-color: var(--primary);
+    }
+
+    .stat-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 22px;
+      font-weight: 900;
+      color: #FFFFFF;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #667A70;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 4px;
+    }
+
+    /* Right Column (3D Phone Mockup) */
+    .phone-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      perspective: 1000px;
+    }
+
+    /* Milled Titanium Frame Mockup */
+    .iphone-frame {
+      width: 320px;
+      height: 680px;
+      background-color: #1A1F1D;
+      border: 1px solid #343B38;
+      border-radius: 44px;
+      padding: 8px;
+      position: relative;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85);
+      transform-style: preserve-3d;
+      transition: transform 0.1s ease-out;
+    }
+
+    /* Side physical hardware buttons */
+    .frame-btn {
+      position: absolute;
+      width: 4px;
+      background: #111;
+      border-radius: 2px;
+    }
+
+    /* Simulated Mobile App Screen */
+    .screen {
+      width: 100%;
+      height: 100%;
+      background-color: #FDFDF9;
+      border: 1.5px solid #0D0F0E;
+      border-radius: 36px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* iPhone Status Island */
+    .status-island {
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      background-color: #FDFDF9;
+      font-size: 10px;
+      font-weight: 700;
+      color: #000000;
+    }
+
+    .island-center {
+      width: 80px;
+      height: 20px;
+      background-color: #000000;
+      border-radius: 10px;
+    }
+
+    /* Mock App Layout */
+    .mock-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .mock-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+    }
+
+    .mock-header-welcome {
+      font-size: 8px;
+      font-weight: 700;
+      color: #777;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .mock-header-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .mock-search {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #FFF;
+      border: 1px solid #EFEFEF;
+      border-radius: 10px;
+      margin: 0 16px 10px;
+      padding: 8px 12px;
+      font-size: 11px;
+      color: #999;
+    }
+
+    .mock-chips {
+      display: flex;
+      padding: 0 16px;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .mock-chip {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 12px;
+      background-color: #FFF;
+      border: 1px solid #EFEFEF;
+      color: #666;
+    }
+
+    .mock-chip.active {
+      background-color: #E8F5E9;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .mock-section-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #222;
+      padding: 0 16px;
+      margin-bottom: 8px;
+    }
+
+    /* Mock Item Listing Card */
+    .mock-card {
+      background-color: #FFF;
+      border: 1px solid #ECEAE4;
+      border-radius: 14px;
+      margin: 0 16px 8px;
+      height: 76px;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .mock-card-img {
+      width: 76px;
+      height: 76px;
+      object-fit: cover;
+    }
+
+    .mock-card-content {
+      flex: 1;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .mock-card-header {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .mock-card-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #222;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 140px;
+    }
+
+    .mock-card-dist {
+      font-size: 8px;
+      font-weight: 700;
+      color: var(--primary);
+      background-color: #E8F5E9;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .mock-card-donor {
+      font-size: 9px;
+      color: #777;
+    }
+
+    .mock-card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mock-card-meta {
+      font-size: 9px;
+      font-weight: 700;
+      color: #555;
+    }
+
+    .mock-badge {
+      background-color: #FFF3E0;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 8px;
+      font-weight: 700;
+      color: #E65100;
+    }
+
+    .mock-badge.green {
+      background-color: #E8F5E9;
+      color: var(--primary);
+    }
+
+    /* Safe-Area Bottom Tab Bar */
+    .mock-tabbar {
+      position: absolute;
+      bottom: 12px;
+      left: 0;
+      right: 0;
+      height: 52px;
+      background-color: #FFF;
+      border-top: 1px solid #ECEAE4;
+      display: flex;
+      padding-bottom: 8px; /* Safe Zone bottom protected spacing */
+    }
+
+    .mock-tab {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #999;
+      font-size: 8px;
+      font-weight: 600;
+    }
+
+    .mock-tab.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .mock-tab-icon {
+      font-size: 14px;
+      margin-bottom: 1px;
+    }
+
+    /* Mock Indicator */
+    .mock-indicator {
+      position: absolute;
+      bottom: 4px;
+      width: 100px;
+      height: 3px;
+      background-color: #000;
+      border-radius: 1.5px;
+      align-self: center;
+    }
+
+    .phone-tag {
+      margin-top: 14px;
+      color: #4B5B53;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Animations */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(5deg); }
+    }
+
+    @keyframes pulse-glow {
+      0% { box-shadow: 0 10px 30px var(--orange-glow); }
+      50% { box-shadow: 0 15px 40px rgba(252, 128, 25, 0.6), 0 0 0 8px rgba(252, 128, 25, 0); }
+      100% { box-shadow: 0 10px 30px var(--orange-glow); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Real-time interactive 3D WebGL Canvas background -->
+  <canvas id="webgl-canvas"></canvas>
+
+  <div class="wrapper">
+    <div class="container">
+      
+      <!-- Left Column: Copy & download -->
+      <div class="hero-content">
+        <!-- Logo -->
+        <div class="brand-badge">
+          <span class="brand-icon">🍃</span>
+          <span class="brand-name">SURPLUSSHARE</span>
+        </div>
+
+        <h1 class="headline">
+          Redistribute Surplus.<br>
+          <span>Save Lives.</span>
+        </h1>
+
+        <p class="subheading">
+          A premium, high-fidelity platform connecting food donors, restaurants, and bakeries with verified local NGOs to instantly redirect surplus food, garments, and storybooks to those in need.
+        </p>
+
+        <!-- Direct download trigger -->
+        <a class="download-btn" href="/app-release.apk" download>
+          <span class="download-btn-icon">📲</span>
+          <div class="download-btn-text">
+            <span class="download-title">Download Android APK</span>
+            <span class="download-subtitle">Direct Installer • v1.0.0 • 51.5 MB</span>
+          </div>
+        </a>
+
+        <!-- Features list -->
+        <div class="features-list">
+          <div class="feature-item">
+            <span class="feature-check">✓</span>
+            <span>Spectacular 3D Perspective Startup Preloader</span>
+          </div>
+          <div class="feature-item">
+            <span class="feature-check">✓</span>
+            <span>Android 3-Button Navigation Zone Protection</span>
+          </div>
+          <div class="feature-item">
+            <span class="feature-check">✓</span>
+            <span>Bottom Navigation Bar present on ALL detail screens</span>
+          </div>
+          <div class="feature-item">
+            <span class="feature-check">✓</span>
+            <span>Dynamic slide-down floating notifications on claim</span>
+          </div>
+        </div>
+
+        <!-- Metrics stats -->
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-value">120+</div>
+            <div class="stat-label">NGO Shelters</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">245 Kg</div>
+            <div class="stat-label">Waste Saved</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">4.9 ★</div>
+            <div class="stat-label">Donor Rating</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Interactive App 3D Mockup Screenshot -->
+      <div class="phone-container">
+        <div class="iphone-frame" id="phone-frame">
+          <!-- Buttons -->
+          <div class="frame-btn" style="top: 100px; left: -4px; height: 30px;"></div>
+          <div class="frame-btn" style="top: 150px; left: -4px; height: 50px;"></div>
+          <div class="frame-btn" style="top: 210px; left: -4px; height: 50px;"></div>
+          <div class="frame-btn" style="top: 170px; right: -4px; height: 60px;"></div>
+
+          <div class="screen">
+            <!-- Notch -->
+            <div class="status-island">
+              <span>9:41</span>
+              <div class="island-center"></div>
+              <span>📶 🔋</span>
+            </div>
+
+            <!-- Virtual screenshot app mockup -->
+            <div class="mock-body">
+              <div class="mock-header">
+                <div>
+                  <span class="mock-header-welcome">WELCOME NGO SHELF,</span>
+                  <div class="mock-header-title">Feed The Need 🏠</div>
+                </div>
+                <span>🔔</span>
+              </div>
+
+              <!-- Search -->
+              <div class="mock-search">
+                <span>Search fresh loaves, story books...</span>
+                <span>🔍</span>
+              </div>
+
+              <!-- Chips -->
+              <div class="mock-chips">
+                <span class="mock-chip active">ALL</span>
+                <span class="mock-chip">FOOD</span>
+                <span class="mock-chip">CLOTHES</span>
+                <span class="mock-chip">BOOKS</span>
+              </div>
+
+              <div class="mock-section-title">Nearby Opportunities</div>
+
+              <!-- Card 1 -->
+              <div class="mock-card">
+                <img class="mock-card-img" src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600" alt="Bread Baskets">
+                <div class="mock-card-content">
+                  <div class="mock-card-header">
+                    <span class="mock-card-title">Fresh Baked Bread Baskets</span>
+                    <span class="mock-card-dist">0.8 Km</span>
+                  </div>
+                  <span class="mock-card-donor">Royal Bakery Delhi • ★ 4.8</span>
+                  <div class="mock-card-footer">
+                    <span class="mock-card-meta">⚖️ 8.5 Kg</span>
+                    <div class="mock-badge">⏰ Expires in 2 hours</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 2 -->
+              <div class="mock-card">
+                <img class="mock-card-img" src="https://images.unsplash.com/photo-1551854838-212c50b4c184?w=600" alt="Sweaters">
+                <div class="mock-card-content">
+                  <div class="mock-card-header">
+                    <span class="mock-card-title">Kids Winter Sweaters Pack</span>
+                    <span class="mock-card-dist">2.3 Km</span>
+                  </div>
+                  <span class="mock-card-donor">Urban Wardrobes • ★ 4.5</span>
+                  <div class="mock-card-footer">
+                    <span class="mock-card-meta">⚖️ 6.0 Kg</span>
+                    <div class="mock-badge green">Dry-Cleaned</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mock bottom tab navigation -->
+              <div class="mock-tabbar">
+                <div class="mock-tab active">
+                  <span class="mock-tab-icon">🏠</span>
+                  <span>Home</span>
+                </div>
+                <div class="mock-tab">
+                  <span class="mock-tab-icon">🔍</span>
+                  <span>Search</span>
+                </div>
+                <div class="mock-tab">
+                  <span class="mock-tab-icon">🗺️</span>
+                  <span>Map</span>
+                </div>
+                <div class="mock-tab">
+                  <span class="mock-tab-icon">🎒</span>
+                  <span>Claims</span>
+                </div>
+              </div>
+
+              <!-- Indicator bar -->
+              <div class="mock-indicator"></div>
+            </div>
+          </div>
+        </div>
+        
+        <span class="phone-tag">Interactive Mockup View</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Three.js real-time 3D interactive particle background renderer script -->
+  <script>
+    // 3D Scene Initialization
+    const canvas = document.getElementById('webgl-canvas');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.z = 30;
+
+    const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    // Particle Setup (Emerald & Amber dust storm)
+    const particleCount = 1800;
+    const geometry = new THREE.BufferGeometry();
+    const positions = new Float32Array(particleCount * 3);
+    const colors = new Float32Array(particleCount * 3);
+
+    const primaryColor = new THREE.Color('#1D9E75'); // Emerald green
+    const secondaryColor = new THREE.Color('#FC8019'); // Zomato orange
+    const mixedColor = new THREE.Color('#3B5B4C');
+
+    for (let i = 0; i < particleCount * 3; i += 3) {
+      // position
+      positions[i] = (Math.random() - 0.5) * 80;
+      positions[i + 1] = (Math.random() - 0.5) * 50;
+      positions[i + 2] = (Math.random() - 0.5) * 30;
+
+      // color mix
+      const rand = Math.random();
+      const color = rand < 0.5 ? primaryColor : (rand < 0.85 ? secondaryColor : mixedColor);
+      colors[i] = color.r;
+      colors[i + 1] = color.g;
+      colors[i + 2] = color.b;
+    }
+
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+    // Particle Material
+    const material = new THREE.PointsMaterial({
+      size: 0.15,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.75,
+      blending: THREE.AdditiveBlending
+    });
+
+    const particleSystem = new THREE.Points(geometry, material);
+    scene.add(particleSystem);
+
+    // Dynamic mouse move interaction coordinates
+    let mouseX = 0;
+    let mouseY = 0;
+    let targetX = 0;
+    let targetY = 0;
+
+    const phoneFrame = document.getElementById('phone-frame');
+
+    window.addEventListener('mousemove', (e) => {
+      // WebGL Camera shifting coordinates
+      mouseX = (e.clientX - window.innerWidth / 2) / 80;
+      mouseY = (e.clientY - window.innerHeight / 2) / 80;
+
+      // 3D phone card mockup rotation matrix
+      const rotY = ((e.clientX - window.innerWidth / 2) / window.innerWidth) * 45; // up to 45 deg Y rotation
+      const rotX = -((e.clientY - window.innerHeight / 2) / window.innerHeight) * 35; // up to 35 deg X rotation
+      
+      phoneFrame.style.transform = `rotateY(${rotY}deg) rotateX(${rotX}deg)`;
+    });
+
+    // Handle screen resize
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    });
+
+    // Real-time animation loop
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const elapsedTime = clock.getElapsedTime();
+
+      // Drift particle system slowly
+      particleSystem.rotation.y = elapsedTime * 0.03;
+      particleSystem.rotation.x = elapsedTime * 0.015;
+
+      // Smooth camera shifting interpolation (LERP)
+      targetX += (mouseX - targetX) * 0.05;
+      targetY += (mouseY - targetY) * 0.05;
+
+      camera.position.x = targetX;
+      camera.position.y = -targetY;
+      camera.lookAt(scene.position);
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
